@@ -1,7 +1,6 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 import ResponsivePagination from "react-responsive-pagination";
-import "react-responsive-pagination/themes/classic.css";
 
 export default function UserList() {
   const [users, setUsers] = useState([]);
@@ -9,7 +8,18 @@ export default function UserList() {
   const [limit, setLimit] = useState(10);
   const [pages, setPages] = useState(0);
   const [rows, setRows] = useState(0);
+  const [searchInput, setSearchInput] = useState("");
   const [keyword, setKeyword] = useState("");
+
+  useEffect(() => {
+    if (searchInput === keyword) return;
+    const handler = setTimeout(() => {
+      setKeyword(searchInput);
+      setPage(1);
+    }, 500);
+
+    return () => clearTimeout(handler);
+  }, [searchInput, keyword]);
 
   useEffect(() => {
     getUsers();
@@ -23,20 +33,20 @@ export default function UserList() {
     setRows(response.data.totalRows);
   };
 
+  const handleSearch = (e) => {
+    e.preventDefault();
+    setKeyword(searchInput);
+    setPage(1);
+  };
+
   return (
-    <div className="container m-auto mt-2 p-2">
-      <div className="flex flex-col justify-center">
-        <form
-          className="flex gap-2 w-full mb-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setPage(1);
-          }}
-        >
+    <div className="h-screen flex flex-col">
+      <div className="grow p-4 overflow-auto">
+        <form className="flex gap-2 w-full mb-2" onSubmit={handleSearch}>
           <input
             type="text"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             className="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             placeholder="Find something here..."
           />
@@ -56,10 +66,10 @@ export default function UserList() {
           <tbody>
             {users.map((user) => (
               <tr className="hover:bg-gray-50" key={user.id}>
-                <td className="px-4 py-2 border-b text-gray-600">{user.id}</td>
-                <td className="px-4 py-2 border-b text-gray-600">{user.name}</td>
-                <td className="px-4 py-2 border-b text-gray-600">{user.email}</td>
-                <td className="px-4 py-2 border-b text-gray-600">{user.gender}</td>
+                <td className="px-3 py-2 border-b text-gray-600">{user.id}</td>
+                <td className="px-3 py-2 border-b text-gray-600">{user.name}</td>
+                <td className="px-3 py-2 border-b text-gray-600">{user.email}</td>
+                <td className="px-3 py-2 border-b text-gray-600">{user.gender}</td>
               </tr>
             ))}
           </tbody>
